@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Ranobe Mega Vault</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+
+        :root[data-theme="dark"] {
+
+            --bg-color: #1a1a1a;
+
+            --text-color: #ffffff;
+
+            --card-bg: #2c2c2c;
+
+            --input-bg: #3d3d3d;
+
+            --border-color: #444;
+
+        }
+
+        :root[data-theme="light"] {
+
+            --bg-color: #f5f5f5;
+
+            --text-color: #1a1a1a;
+
+            --card-bg: #ffffff;
+
+            --input-bg: #eaeaea;
+
+            --border-color: #ccc;
+
+        }
+
+        :root {
+
+            --accent-color: #e67e22;
+
+        }
+
+        body {
+
+            font-family: 'Segoe UI', Roboto, sans-serif;
+
+            background-color: var(--bg-color);
+
+            color: var(--text-color);
+
+            margin: 0;
+
+            padding: 15px;
+
+            transition: background 0.3s, color 0.3s;
+
+        }
+
+        .header {
+
+            text-align: center;
+
+            padding-bottom: 15px;
+
+            border-bottom: 1px solid var(--border-color);
+
+            position: relative;
+
+        }
+
+        .theme-toggle {
+
+            position: absolute;
+
+            top: 0;
+
+            right: 0;
+
+            background: var(--card-bg);
+
+            border: 1px solid var(--border-color);
+
+            color: var(--text-color);
+
+            padding: 5px 10px;
+
+            border-radius: 20px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+
+        }
+
+        .novel-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+
+            gap: 15px;
+
+            margin-top: 20px;
+
+        }
+
+        .novel-card {
+
+            background: var(--card-bg);
+
+            border-radius: 8px;
+
+            overflow: hidden;
+
+            cursor: pointer;
+
+            border: 1px solid var(--border-color);
+
+            text-align: center;
+
+            position: relative;
+
+            padding-bottom: 10px;
+
+        }
+
+        .novel-cover {
+
+            width: 100%;
+
+            height: 190px;
+
+            object-fit: cover;
+
+            background: #444;
+
+        }
+
+        .novel-title {
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            padding: 8px 5px 2px 5px;
+
+            margin: 0;
+
+        }
+
+        .like-badge {
+
+            position: absolute;
+
+            top: 8px;
+
+            left: 8px;
+
+            background: rgba(0,0,0,0.7);
+
+            color: #e74c3c;
+
+            padding: 3px 8px;
+
+            border-radius: 12px;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+        }
+
+        .chapter-list { margin-top: 20px; display: none; }
+
+        .chapter-item {
+
+            background: var(--card-bg);
+
+            padding: 12px;
+
+            margin-bottom: 8px;
+
+            border-radius: 6px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            cursor: pointer;
+
+            border: 1px solid var(--border-color);
+
+        }
+
+        .badge {
+
+            background: var(--accent-color);
+
+            color: white;
+
+            padding: 2px 6px;
+
+            border-radius: 4px;
+
+            font-size: 12px;
+
+        }
+
+        .btn {
+
+            background: var(--accent-color);
+
+            color: white;
+
+            border: none;
+
+            padding: 10px 15px;
+
+            border-radius: 5px;
+
+            cursor: pointer;
+
+            width: 100%;
+
+            margin-top: 10px;
+
+            font-weight: bold;
+
+        }
+
+        .btn-admin { background: #2ecc71; margin-bottom: 15px; }
+
+        .btn-secondary { background: #7f8c8d; }
+
+        .admin-form {
+
+            display: none;
+
+            background: var(--card-bg);
+
+            padding: 15px;
+
+            border-radius: 8px;
+
+            margin-top: 15px;
+
+            border: 1px solid var(--border-color);
+
+        }
+
+        .admin-form input, .admin-form textarea, .admin-form select {
+
+            width: 100%;
+
+            padding: 10px;
+
+            margin-bottom: 10px;
+
+            background: var(--input-bg);
+
+            border: 1px solid var(--border-color);
+
+            color: var(--text-color);
+
+            border-radius: 5px;
+
+            box-sizing: border-box;
+
+        }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+
+        .tab-btn {
+
+            flex: 1; padding: 8px; background: var(--input-bg);
+
+            color: var(--text-color); border: none; border-radius: 5px; cursor: pointer;
+
+        }
+
+        .tab-btn.active { background: var(--accent-color); color: white; }
+
+        /* Стили Ридера */
+
+        .reader-view { display: none; line-height: 1.8; max-width: 600px; margin: 0 auto; }
+
+        .reader-controls {
+
+            display: flex; justify-content: space-between; align-items: center;
+
+            background: var(--card-bg); padding: 10px; border-radius: 8px; margin-bottom: 15px;
+
+        }
+
+        .font-btn {
+
+            background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color);
+
+            padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-left: 5px;
+
+        }
+
+        .reader-view img { width: 100%; border-radius: 8px; margin: 15px 0; }
+
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; vertical-align: middle; margin-right: 8px; }
+
+        /* Стили Комментариев */
+
+        .comments-section { margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 20px; }
+
+        .comment-item { background: var(--card-bg); padding: 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid var(--border-color); }
+
+        .comment-user { font-weight: bold; font-size: 14px; color: var(--accent-color); margin-bottom: 4px; }
+
+        .comment-text { font-size: 15px; margin: 0; }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+
+    <div id="catalog-screen">
+
+        <div class="header">
+
+            <button class="theme-toggle" onclick="toggleTheme()">🌗 Тема</button>
+
+            <h2>Ranobe Vault</h2>
+
+            <div id="user-profile" style="margin-bottom: 10px; font-size: 14px;">
+
+                <span id="user-welcome">Вход через Telegram...</span>
+
+            </div>
+
+            <button id="admin-btn" class="btn btn-admin" style="display:none;" onclick="toggleAdminPanel()">⚙ Панель Управления</button>
+
+        </div>
+
+        <!-- АДМИНКА -->
+
+        <div id="admin-panel" class="admin-form">
+
+            <div class="tabs">
+
+                <button id="tab-title-btn" class="tab-btn active" onclick="switchAdminTab('title')">➕ Новый Тайтл</button>
+
+                <button id="tab-chapter-btn" class="tab-btn" onclick="switchAdminTab('chapter')">➕ Новая Глава</button>
+
+            </div>
+
+            <div id="form-create-title">
+
+                <h3>Создать новый тайтл</h3>
+
+                <input type="text" id="title-name" placeholder="Название новеллы">
+
+                <input type="text" id="title-cover" placeholder="Ссылка на обложку (URL)">
+
+                <button class="btn" onclick="submitNewTitle()">Создать тайтл</button>
+
+            </div>
+
+            <div id="form-create-chapter" style="display:none;">
+
+                <h3>Добавить главу</h3>
+
+                <select id="chapter-parent-title"></select>
+
+                <input type="text" id="chapter-title" placeholder="Название главы">
+
+                <textarea id="chapter-text" rows="6" placeholder="Текст главы..."></textarea>
+
+                <input type="text" id="chapter-img" placeholder="Ссылка на иллюстрацию (необязательно)">
+
+                <select id="chapter-type">
+
+                    <option value="free">Бесплатная глава (FREE)</option>
+
+                    <option value="premium">Платная глава (PREMIUM)</option>
+
+                </select>
+
+                <button class="btn" onclick="submitNewChapter()">Опубликовать главу</button>
+
+            </div>
+
+        </div>
+
+        <div class="novel-grid" id="novels-container"></div>
+
+    </div>
+
+    <!-- ЭКРАН ГЛАВ -->
+
+    <div id="chapters-screen" class="chapter-list">
+
+        <button class="btn btn-secondary" onclick="backToCatalog()">⬅ Назад в каталог</button>
+
+        <div style="text-align: center; margin: 15px 0;">
+
+            <h2 id="current-novel-name" style="margin: 0; display: inline-block; vertical-align: middle;"></h2>
+
+            <button id="like-btn" class="font-btn" style="font-size: 18px; padding: 5px 15px;" onclick="handleLike()">❤️ <span id="like-count">0</span></button>
+
+        </div>
+
+        <p id="bookmark-info" style="text-align:center; color: var(--accent-color); font-weight: bold; font-size: 14px;"></p>
+
+        <div id="chapters-container"></div>
+
+    </div>
+
+    <!-- ЭКРАН РИДЕРА -->
+
+    <div id="reader-screen" class="reader-view">
+
+        <div class="reader-controls">
+
+            <button class="font-btn" style="margin:0;" onclick="backToChapters()">⬅ Выйти</button>
+
+            <div>
+
+                <span>Шрифт:</span>
+
+                <button class="font-btn" onclick="changeFontSize(1)">А+</button>
+
+                <button class="font-btn" onclick="changeFontSize(-1)">А-</button>
+
+            </div>
+
+        </div>
+
+        <h3 id="reader-title" style="text-align: center;"></h3>
+
+        <div id="reader-content" style="font-size: 18px;"></div>
+
+        <!-- СЕКЦИЯ КОММЕНТАРИЕВ -->
+
+        <div class="comments-section">
+
+            <h4>Комментарии (<span id="comments-count">0</span>)</h4>
+
+            <div id="comments-container"></div>
+
+            <div style="margin-top: 15px;">
+
+                <textarea id="comment-input" rows="3" style="width:100%; background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 5px; padding: 8px; box-sizing: border-box;" placeholder="Написать комментарий..."></textarea>
+
+                <button class="btn" onclick="submitComment()">Отправить</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const tg = window.Telegram.WebApp;
+
+        tg.expand();
+
+        // Вставьте сюда ваш настоящий Telegram ID
+
+        const ADMIN_TELEGRAM_ID = 6467606533; 
+
+        let appData = { novels: {} };
+
+        let userBookmarks = {}; // Хранит закладки: { novelId: chapterIndex }
+
+        let currentFontSize = 18;
+
+        let activeNovelId = "";
+
+        let activeChapterIndex = null;
+
+        let userName = "Гость";
+
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+
+            const user = tg.initDataUnsafe.user;
+
+            userName = user.first_name;
+
+            let avatarHtml = user.photo_url ? `<img class="user-avatar" src="${user.photo_url}">` : `👤 `;
+
+            document.getElementById('user-welcome').innerHTML = `${avatarHtml}<b>${user.first_name}</b>`;
+
+            if (user.id === 6467606533) document.getElementById('admin-btn').style.display = 'block';
+
+        } else {
+
+            document.getElementById('user-welcome').innerHTML = "👤 Режим тестирования";
+
+            document.getElementById('admin-btn').style.display = 'block';
+
+        }
+
+        // Загрузка глобальной базы и закладок из облака Telegram
+
+        function loadData() {
+
+            tg.CloudStorage.getItem('ranobe_vault_data_v2', (err, value) => {
+
+                if (!err && value) {
+
+                    appData = JSON.parse(value);
+
+                } else {
+
+                    appData = {
+
+                        novels: {
+
+                            "aeos_academy": {
+
+                                name: "Академия Эос",
+
+                                cover: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400",
+
+                                likes: 12,
+
+                                chapters: [
+
+                                    { title: "Глава 1. Пролог", text: "Это самый первый текст пролога нашей новеллы Академия Эос.", img: "", isPremium: false, comments: [] }
+
+                                ]
+
+                            }
+
+                        }
+
+                    };
+
+                }
+
+                renderCatalog();
+
+            });
+
+            tg.CloudStorage.getItem('user_bookmarks', (err, value) => {
+
+                if (!err && value) userBookmarks = JSON.parse(value);
+
+            });
+
+        }
+
+        function saveGlobalData() { tg.CloudStorage.setItem('ranobe_vault_data_v2', JSON.stringify(appData)); }
+
+        function saveBookmarks() { tg.CloudStorage.setItem('user_bookmarks', JSON.stringify(userBookmarks)); }
+
+        function toggleTheme() {
+
+            const current = document.documentElement.getAttribute('data-theme') === "dark" ? "light" : "dark";
+
+            document.documentElement.setAttribute('data-theme', current);
+
+        }
+
+        function changeFontSize(direction) {
+
+            currentFontSize += direction * 2;
+
+            if(currentFontSize < 12) currentFontSize = 12;
+
+            if(currentFontSize > 32) currentFontSize = 32;
+
+            document.getElementById('reader-content').style.fontSize = currentFontSize + 'px';
+
+        }
+
+        function toggleAdminPanel() {
+
+            const panel = document.getElementById('admin-panel');
+
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+
+            updateTitleSelect();
+
+        }
+
+        function switchAdminTab(tab) {
+
+            document.getElementById('tab-title-btn').classList.toggle('active', tab === 'title');
+
+            document.getElementById('tab-chapter-btn').classList.toggle('active', tab === 'chapter');
+
+            document.getElementById('form-create-title').style.display = tab === 'title' ? 'block' : 'none';
+
+            document.getElementById('form-create-chapter').style.display = tab === 'chapter' ? 'block' : 'none';
+
+        }
+
+        function updateTitleSelect() {
+
+            const select = document.getElementById('chapter-parent-title');
+
+            select.innerHTML = '';
+
+            for (let id in appData.novels) {
+
+                select.innerHTML += `<option value="${id}">${appData.novels[id].name}</option>`;
+
+            }
+
+        }
+
+        function submitNewTitle() {
+
+            const name = document.getElementById('title-name').value;
+
+            let cover = document.getElementById('title-cover').value;
+
+            if (!name) return tg.showAlert("Введите название!");
+
+            if (!cover) cover = "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400";
+
+            const id = name.toLowerCase().replace(/[^a-zа-я0-9]/g, '_');
+
+            appData.novels[id] = { name: name, cover: cover, likes: 0, chapters: [] };
+
+            saveGlobalData(); renderCatalog();
+
+            document.getElementById('title-name').value = '';
+
+            document.getElementById('title-cover').value = '';
+
+            tg.showAlert("Тайтл создан!");
+
+        }
+
+        function submitNewChapter() {
+
+            const target = document.getElementById('chapter-parent-title').value;
+
+            const title = document.getElementById('chapter-title').value;
+
+            const text = document.getElementById('chapter-text').value;
+
+            const img = document.getElementById('chapter-img').value;
+
+            const isPremium = document.getElementById('chapter-type').value === 'premium';
+
+            if (!target || !title || !text) return tg.showAlert("Заполните поля!");
+
+            appData.novels[target].chapters.push({
+
+                title: title, text: text, img: img, isPremium: isPremium, comments: []
+
+            });
+
+            saveGlobalData();
+
+            document.getElementById('chapter-title').value = '';
+
+            document.getElementById('chapter-text').value = '';
+
+            document.getElementById('chapter-img').value = '';
+
+            toggleAdminPanel();
+
+            tg.showAlert("Глава добавлена!");
+
+        }
+
+        function renderCatalog() {
+
+            const container = document.getElementById('novels-container');
+
+            container.innerHTML = '';
+
+            for (let id in appData.novels) {
+
+                const n = appData.novels[id];
+
+                container.innerHTML += `
+
+                    <div class="novel-card" onclick="openNovel('${id}')">
+
+                        <div class="like-badge">❤️ ${n.likes || 0}</div>
+
+                        <img class="novel-cover" src="${n.cover}">
+
+                        <p class="novel-title">${n.name}</p>
+
+                    </div>
+
+                `;
+
+            }
+
+        }
+
+        function openNovel(id) {
+
+            activeNovelId = id;
+
+            document.getElementById('catalog-screen').style.display = 'none';
+
+            document.getElementById('chapters-screen').style.display = 'block';
+
+            const n = appData.novels[id];
+
+            document.getElementById('current-novel-name').innerText = n.name;
+
+            document.getElementById('like-count').innerText = n.likes || 0;
+
+            // Проверка закладки
+
+            const bInfo = document.getElementById('bookmark-info');
+
+            if (userBookmarks[id] !== undefined && n.chapters[userBookmarks[id]]) {
+
+                bInfo.innerHTML = `🔖 Вы остановились на: <span style="text-decoration:underline; cursor:pointer;" onclick="openChapter(${userBookmarks[id]})">${n.chapters[userBookmarks[id]].title}</span>`;
+
+            } else {
+
+                bInfo.innerText = "Вы еще не читали этот тайтл";
+
+            }
+
+            const container = document.getElementById('chapters-container');
+
+            container.innerHTML = '';
+
+            n.chapters.forEach((ch, idx) => {
+
+                container.innerHTML += `
+
+                    <div class="chapter-item" onclick="openChapter(${idx})">
+
+                        <span>${ch.title}</span>
+
+                        <span class="badge" style="background: ${ch.isPremium ? '#e67e22' : '#2ecc71'}">${ch.isPremium ? '🔒 PREMIUM' : 'FREE'}</span>
+
+                    </div>
+
+                `;
+
+            });
+
+        }
+
+        function handleLike() {
+
+            appData.novels[activeNovelId].likes = (appData.novels[activeNovelId].likes || 0) + 1;
+
+            document.getElementById('like-count').innerText = appData.novels[activeNovelId].likes;
+
+            saveGlobalData();
+
+            renderCatalog();
+
+        }
+
+        function openChapter(index) {
+
+            activeChapterIndex = index;
+
+            const ch = appData.novels[activeNovelId].chapters[index];
+
+            if (ch.isPremium) {
+
+                tg.showPopup({
+
+                    title: 'Доступ ограничен',
+
+                    message: 'Эта глава доступна только Premium подписчикам.',
+
+                    buttons: [{id: 'ok', type: 'ok', text: 'Понятно'}]
+
+                });
+
+                return;
+
+            }
+
+            // Автоматическое сохранение закладки
+
+            userBookmarks[activeNovelId] = index;
+
+            saveBookmarks();
+
+            document.getElementById('chapters-screen').style.display = 'none';
+
+            document.getElementById('reader-screen').style.display = 'block';
+
+            document.getElementById('reader-title').innerText = ch.title;
+
+            let htmlContent = `<p>${ch.text.replace(/\n/g, '<br>')}</p>`;
+
+            if (ch.img) htmlContent += `<img src="${ch.img}">`;
+
+            document.getElementById('reader-content').innerHTML = htmlContent;
+
+            renderComments();
+
+        }
+
+        function renderComments() {
+
+            const ch = appData.novels[activeNovelId].chapters[activeChapterIndex];
+
+            if (!ch.comments) ch.comments = [];
+
+            document.getElementById('comments-count').innerText = ch.comments.length;
+
+            const container = document.getElementById('comments-container');
+
+            container.innerHTML = '';
+
+            ch.comments.forEach(c => {
+
+                container.innerHTML += `
+
+                    <div class="comment-item">
+
+                        <div class="comment-user">${c.user}</div>
+
+                        <p class="comment-text">${c.text}</p>
+
+                    </div>
+
+                `;
+
+            });
+
+        }
+
+        function submitComment() {
+
+            const input = document.getElementById('comment-input');
+
+            const text = input.value.trim();
+
+            if(!text) return;
+
+            const ch = appData.novels[activeNovelId].chapters[activeChapterIndex];
+
+            if (!ch.comments) ch.comments = [];
+
+            ch.comments.push({ user: userName, text: text });
+
+            saveGlobalData();
+
+            renderComments();
+
+            input.value = '';
+
+        }
+
+        function backToCatalog() {
+
+            document.getElementById('catalog-screen').style.display = 'block';
+
+            document.getElementById('chapters-screen').style.display = 'none';
+
+        }
+
+        function backToChapters() {
+
+            document.getElementById('chapters-screen').style.display = 'block';
+
+            document.getElementById('reader-screen').style.display = 'none';
+
+            openNovel(activeNovelId); // Обновить инфо о закладке
+
+        }
+
+        // Инициализация при старте
+
+        document.documentElement.setAttribute('data-theme', 'dark');
+
+        loadData();
+
+    </script>
+
+</body>
+
+</html>
